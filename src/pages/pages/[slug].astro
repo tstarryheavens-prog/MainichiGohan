@@ -18,13 +18,26 @@ if (!slug) {
 
 const { entry: page, cacheHint } = await getEmDashEntry("pages", slug);
 
-const isAboutFallback = !page && slug === "about";
-if (!page && !isAboutFallback) {
+const fallbackSlugs = ["about", "privacy", "disclaimer", "contact"] as const;
+type FallbackSlug = (typeof fallbackSlugs)[number];
+const isFallback = !page && (fallbackSlugs as readonly string[]).includes(slug);
+
+if (!page && !isFallback) {
 	return Astro.rewrite("/404");
 }
 
 if (page && Astro.cache?.enabled) Astro.cache.set(cacheHint);
 const { siteTitle, siteTagline } = resolveBlogSiteIdentity(await getSiteSettings());
+
+const fallbackTitles: Record<FallbackSlug, string> = {
+	about: "このサイトについて",
+	privacy: "プライバシーポリシー",
+	disclaimer: "免責事項・アレルギーに関するご注意",
+	contact: "お問い合わせ",
+};
+
+const fallbackTitle = isFallback ? fallbackTitles[slug as FallbackSlug] : "";
+
 const seo = page
 	? getSeoMeta(page, {
 			siteTitle,
@@ -32,10 +45,10 @@ const seo = page
 			path: Astro.url.pathname.replace(/\/$/, ""),
 		})
 	: {
-			title: `このサイトについて — ${siteTitle}`,
-			ogTitle: `このサイトについて`,
+			title: `${fallbackTitle} — ${siteTitle}`,
+			ogTitle: fallbackTitle,
 			description: siteTagline || siteTitle,
-			canonical: `${Astro.url.origin}/pages/about`,
+			canonical: `${Astro.url.origin}/pages/${slug}`,
 			robots: null,
 		};
 ---
@@ -59,20 +72,81 @@ const seo = page
 						<PortableText value={page.data.content} />
 					</div>
 				</>
-			) : (
+			) : slug === "about" ? (
 				<>
 					<header class="page__header">
 						<h1 class="page__title">このサイトについて</h1>
 					</header>
 					<div class="prose page__body">
-						<p>{siteTitle}は、{siteTagline || "小麦粉を使わずに作れるいつもの自炊メニュー"}を紹介するレシピブログです。</p>
-						<h2>このブログの特徴</h2>
+						<p>{siteTitle}は、{siteTagline || "小麦粉を使わずに作れるいつもの自炊メニュー"}を紹介するレシピ情報サイトです。</p>
+						<h2>このサイトの特徴</h2>
 						<ul>
 							<li>小麦粉を片栗粉・米粉・コーンスターチ・大豆粉・おからパウダーなどに置き換えて作る定番レシピを厳選</li>
 							<li>置き換えやすさ・仕上がりの近さ・手軽さなどの独自基準で採点して紹介</li>
 							<li>料理が苦手でも迷わないよう、分量をすべて具体的な数値で記載</li>
 						</ul>
+						<h2>運営者情報</h2>
+						<ul>
+							<li>サイト名：{siteTitle}</li>
+							<li>運営者：マル（{siteTitle} 編集部）</li>
+							<li>お問い合わせ：<a href="/pages/contact">お問い合わせページ</a>よりご連絡ください</li>
+						</ul>
 						<p><a href="/posts">記事一覧を見る</a></p>
+					</div>
+				</>
+			) : slug === "privacy" ? (
+				<>
+					<header class="page__header">
+						<h1 class="page__title">プライバシーポリシー</h1>
+					</header>
+					<div class="prose page__body">
+						<p>{siteTitle}（以下「当サイト」）は、個人情報の保護に関する法令を遵守するとともに、以下のプライバシーポリシーに従って個人情報を適切に取り扱います。</p>
+						<h2>1. 広告の配信について</h2>
+						<p>当サイトは、第三者配信の広告サービス「Google AdSense（グーグルアドセンス）」を利用しています。</p>
+						<p>Google などの第三者配信事業者は、ユーザーの興味に応じたパーソナライズ広告を表示するために Cookie（クッキー）を使用することがあります。Cookie を使用することで、当サイトや他サイトへのアクセス情報に基づいた広告が配信されます。</p>
+						<p>ユーザーは、<a href="https://adssettings.google.com/authenticated" target="_blank" rel="noopener noreferrer">Google の広告設定</a>にアクセスすることで、パーソナライズ広告を無効にできます。また、<a href="https://www.aboutads.info/choices/" target="_blank" rel="noopener noreferrer">aboutads.info</a> にアクセスすれば、第三者配信事業者によるパーソナライズ広告用の Cookie の使用を無効にできます。</p>
+						<h2>2. 個人情報の利用目的</h2>
+						<p>当サイトでは、お問い合わせの際にお名前やメールアドレス等の個人情報をご入力いただく場合があります。取得した個人情報は、お問い合わせに対する回答や必要なご連絡のためにのみ利用し、これらの目的以外では利用いたしません。</p>
+						<h2>3. 個人情報の第三者への開示</h2>
+						<p>当サイトは、法令に基づく場合を除き、ご本人の同意なく個人情報を第三者に開示することはありません。</p>
+						<h2>4. アクセス解析および Cookie について</h2>
+						<p>当サイトでは、サイトの表示設定（ライト／ダークテーマの切り替え等）や広告配信のために Cookie を使用する場合があります。ブラウザの設定により Cookie を無効にすることも可能です。</p>
+						<h2>5. プライバシーポリシーの変更について</h2>
+						<p>当サイトは、法令の改正や運営方針の見直しに伴い、本ポリシーの内容を予告なく改定することがあります。最新のプライバシーポリシーは常に本ページにて開示されます。</p>
+						<p>制定日：2026年12月5日</p>
+					</div>
+				</>
+			) : slug === "disclaimer" ? (
+				<>
+					<header class="page__header">
+						<h1 class="page__title">免責事項・アレルギーに関するご注意</h1>
+					</header>
+					<div class="prose page__body">
+						<h2>1. 食物アレルギー・原材料表示に関するご注意</h2>
+						<p>当サイトに掲載しているレシピは、一般的な調理において「小麦粉」を片栗粉・米粉・コーンスターチ・大豆粉・おからパウダー等で置き換える工夫を紹介するものです。</p>
+						<p>醤油、ウスターソース、味噌、コンソメ、鶏ガラスープの素、顆粒だし、ベーキングパウダーなどの調味料・加工品には、原材料に小麦が含まれる製品や、製造ラインで小麦を扱う製品があります。小麦アレルギー等の食物アレルギーをお持ちの方は、必ずご使用になるすべての食材・調味料の原材料表示およびアレルゲン表示をご自身でご確認のうえ、必要に応じてかかりつけ医の指示に従ってください。</p>
+						<h2>2. 情報の正確性・安全性について</h2>
+						<p>当サイトでは正確な情報提供に努めておりますが、掲載内容の完全性・安全性・有用性を保証するものではありません。調理時の火傷・食中毒・アレルギー症状・機器の故障等を含め、当サイトの情報を利用したことで生じた損害について、当サイトは一切の責任を負いかねます。</p>
+						<h2>3. 外部リンクについて</h2>
+						<p>当サイトからリンクやバナーなどによって他のサイトへ移動された場合、移動先サイトで提供される情報・サービス等について当サイトは一切の責任を負いません。</p>
+						<h2>4. 著作権について</h2>
+						<p>当サイトに掲載されている文章・画像等の著作物の無断転載・複製を禁止します。引用の際は、著作権法上認められた範囲内で出典元の明記をお願いいたします。</p>
+					</div>
+				</>
+			) : (
+				<>
+					<header class="page__header">
+						<h1 class="page__title">お問い合わせ</h1>
+					</header>
+					<div class="prose page__body">
+						<p>{siteTitle}に関するご質問、掲載内容の訂正依頼、著作権・リンク等に関するご連絡は、以下の窓口よりお問い合わせください。</p>
+						<h2>運営情報</h2>
+						<ul>
+							<li>サイト名：{siteTitle}</li>
+							<li>運営：マル（{siteTitle} 編集部）</li>
+							<li>連絡用メールアドレス：contact（アットマーク）mainichigohan.pages.dev ※（アットマーク）を @ に置き換えて送信してください</li>
+						</ul>
+						<p>通常、数日以内に内容を確認のうえ返信いたします。なお、個別の医療相談やアレルギー診断にはお答えできませんのでご了承ください。</p>
 					</div>
 				</>
 			)}
