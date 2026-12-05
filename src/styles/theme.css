@@ -1,34 +1,101 @@
 /*
-  theme.css -- your theme overrides. This is the file to edit to
-  retheme the site.
-
-  Every design token lives in src/styles/tokens.css (colors, type
-  scale, spacing, layout, shadows) with its default value. Override any
-  of them here: declarations in this file are unlayered, so they always
-  beat the @layer base defaults in tokens.css.
-
-  Colors are defined with light-dark(). Overriding with a plain color
-  changes light and dark mode at once; use light-dark(<light>, <dark>)
-  to set different values per mode.
-
-  Set the three brand tokens together, as in the example below:
-  --color-on-brand defaults to near-black in dark mode.
-
-  Webfonts are loaded in astro.config.mjs (--font-body, --font-mono).
-  Swap the loaded font there; use overrides here for system fonts or a
-  separate heading face.
-
-  Example:
-
-  :root {
-    --color-brand: light-dark(#0f766e, #2dd4bf);
-    --color-brand-hover: light-dark(#115e59, #5eead4);
-    --color-on-brand: light-dark(#ffffff, #0a0a0a);
-    --font-heading: "Iowan Old Style", Georgia, serif;
-    --radius-lg: 18px;
-    --radius-xl: 24px;
-  }
+  theme.css -- Japanese culinary editorial theme for MainichiGohan.
 */
 
 :root {
+	/* Warm culinary palette */
+	--color-bg: light-dark(#fcfaf6, #11100e);
+	--color-surface: light-dark(#ffffff, #1b1916);
+	--color-fill: light-dark(#f4efe6, #26231e);
+	--color-fill-strong: light-dark(#eae2d3, #332f28);
+	--color-text: light-dark(#1f1c18, #f2ede4);
+	--color-text-secondary: light-dark(#575046, #b8b0a2);
+	--color-muted: light-dark(#787064, #968e80);
+	--color-border: light-dark(#e7dfd2, #2e2a24);
+	--color-border-subtle: light-dark(#f0e9de, #24211c);
+	--color-border-strong: light-dark(#d5cab9, #453f36);
+	--color-brand: light-dark(#b45309, #f59e0b);
+	--color-brand-hover: light-dark(#92400e, #fbbf24);
+	--color-on-brand: light-dark(#ffffff, #14110c);
+
+	/* Japanese-first font stack & spacing */
+	--font-body: Inter, "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Noto Sans JP", "Yu Gothic UI", "Meiryo", sans-serif;
+	--font-heading: var(--font-body);
+	--font-weight-heading: 700;
+	--font-weight-display: 700;
+
+	/* Japanese-friendly line heights & letter spacing */
+	--leading-tight: 1.3;
+	--leading-snug: 1.45;
+	--leading-normal: 1.75;
+	--leading-relaxed: 1.85;
+	--tracking-tight: -0.01em;
+	--tracking-snug: 0em;
+}
+
+@supports not (color: light-dark(#000, #fff)) {
+	:root {
+		--color-bg: #fcfaf6;
+		--color-surface: #ffffff;
+		--color-fill: #f4efe6;
+		--color-fill-strong: #eae2d3;
+		--color-text: #1f1c18;
+		--color-text-secondary: #575046;
+		--color-muted: #787064;
+		--color-border: #e7dfd2;
+		--color-border-subtle: #f0e9de;
+		--color-border-strong: #d5cab9;
+		--color-brand: #b45309;
+		--color-brand-hover: #92400e;
+		--color-on-brand: #ffffff;
+	}
+}
+
+/* Japanese typography & natural line wrapping */
+html {
+	line-break: strict;
+	word-break: normal;
+	overflow-wrap: anywhere;
+}
+
+/* Header polish */
+.site-header {
+	background: color-mix(in srgb, var(--color-bg) 88%, transparent);
+	backdrop-filter: blur(10px);
+	-webkit-backdrop-filter: blur(10px);
+}
+
+/* Hero intro polish */
+.intro {
+	background: linear-gradient(
+		to bottom,
+		color-mix(in srgb, var(--color-fill) 55%, var(--color-bg)),
+		var(--color-bg)
+	);
+}
+
+/* Feature card polish */
+.post--feature {
+	background: var(--color-surface);
+	border: 1px solid var(--color-border);
+	border-radius: var(--radius-xl);
+	padding: var(--spacing-5);
+	box-shadow: var(--shadow-card);
+}
+
+@media (max-width: 720px) {
+	.post--feature {
+		padding: var(--spacing-4);
+	}
+}
+
+/* Article prose heading accents */
+.prose > h2 {
+	padding-bottom: 0.4em;
+	border-bottom: 2px solid var(--color-border);
+}
+
+.prose > h3 {
+	padding-left: 0.65em;
+	border-left: 3px solid var(--color-brand);
 }
