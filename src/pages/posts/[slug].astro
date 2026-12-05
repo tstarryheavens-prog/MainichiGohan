@@ -250,7 +250,7 @@ const hasHeadings = (post.data.content ?? []).some(
 					</nav>
 
 					<aside class="post-widgets" aria-labelledby="widgets-title">
-						<h2 id="widgets-title" class="sr-only">More from the blog</h2>
+						<h2 id="widgets-title" class="sr-only">関連コンテンツ</h2>
 						<WidgetArea name="sidebar" />
 					</aside>
 				</div>
@@ -314,7 +314,10 @@ const hasHeadings = (post.data.content ?? []).some(
 			const links = new Map<Element, HTMLAnchorElement>();
 			headings.forEach((heading, index) => {
 				if (!heading.id) {
-					heading.id = `heading-${index}`;
+					const dishMatch = heading.tagName === "H2"
+						? heading.textContent?.trim().match(/^(\d+)\s*位[：:]/)
+						: null;
+					heading.id = dishMatch ? `dish-${dishMatch[1]}` : `heading-${index}`;
 				}
 
 				const item = document.createElement("li");
@@ -354,6 +357,14 @@ const hasHeadings = (post.data.content ?? []).some(
 			);
 
 			headings.forEach((heading) => observer.observe(heading));
+
+			if (window.location.hash) {
+				const hashId = decodeURIComponent(window.location.hash.slice(1));
+				const target = hashId ? document.getElementById(hashId) : null;
+				if (target) {
+					requestAnimationFrame(() => target.scrollIntoView());
+				}
+			}
 		}
 
 		buildToc();
