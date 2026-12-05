@@ -1,7 +1,7 @@
 // Mirror this Pages project to the EmDash Worker site so that
 // mainichigohan.pages.dev serves the real site (registered with AdSense).
 // Pages _redirects cannot proxy external domains, hence this Function.
-const ORIGIN = "https://mainichi-gohan.3dprintononon.workers.dev";
+const ORIGIN = "https://mainichigohan.otnsm0320.workers.dev";
 
 export async function onRequest(context) {
   const url = new URL(context.request.url);
