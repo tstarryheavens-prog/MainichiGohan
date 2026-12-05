@@ -22,3 +22,5 @@ pnpm dev
 - 記事原稿（Markdown）は `articles/` にあります（vol1〜vol5 = 第1〜5号）。
 - `python3 convert_articles.py` で原稿を `seed/seed.json` のEmDashシード形式へ変換します。
 - 新しい号は原稿を追加して変換し、EmDash管理画面またはAPIから公開する運用です。
+
+<!-- rebuild trigger: R2 bucket mainichi-gohan-media created 2026-12-05 -->
