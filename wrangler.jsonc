@@ -13,6 +13,7 @@
 	"kv_namespaces": [
 		{
 			"binding": "SESSION",
+			"id": "f69f3a65c0aa485fa233ef28f5a3dceb"
 		}
 	],
 	"r2_buckets": [
